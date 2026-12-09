@@ -1,0 +1,25 @@
+# Virtual environment
+.venv/
+venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Notebook checkpoints
+.ipynb_checkpoints/
+
+# Model artifacts and large intermediate datasets
+*.joblib
+*.pkl
+*.parquet
+
+# OS / editor files
+.DS_Store
+*.tmp
+.env
+
+# Re-include CSVs: the repository-root .gitignore ignores *.csv globally,
+# but all CSVs in this directory are intended deliverables
+!*.csv
