@@ -1,0 +1,180 @@
+
+RECOMMENDED APPROACH
+------------------------------------------------------------------------------
+
+Option 1: WEEKLY REFIT (Recommended)
+  * Refit each TS model every 7 trading days
+  * Balance freshness vs computation time
+  * Expected MAE improvement: ~30-40%
+  * Computation: 51 weekly refits x 4 models = 204 model fits
+  * Time: ~15-30 hours (parallelizable)
+
+Option 2: DAILY REFIT (Most Accurate but Expensive)
+  * Refit daily
+  * Maximum forecast freshness
+  * Expected MAE improvement: ~40-50%
+  * Computation: 251 daily refits x 4 models = 1,004 model fits
+  * Time: ~50-100 hours (parallelizable)
+
+Option 3: ADAPTIVE REFIT (Best ROI)
+  * Refit on market regime changes (volatility spikes, sector rotations)
+  * Refit every N data points or when MAE > threshold
+  * Balance accuracy and computation
+  * Expected MAE improvement: ~35-45%
+  * Time: ~20-30 hours
+
+IMPLEMENTATION STEPS
+------------------------------------------------------------------------------
+
+1. Modify forecast scripts (Aidan's existing scripts) to support rolling origin:
+
+   For each model (SARIMA, AR, Holt-Winters, Prophet):
+   
+     for each refit_date in [2025-11-25, 2025-12-02, 2025-12-09, ...]:
+         # Train on data up to refit_date
+         train_data = data[:refit_date]
+         model = fit_model(train_data)
+         
+         # Forecast next 5-20 days
+         forecast = model.forecast(steps=20)
+         
+         # Store forecast with its refit date
+         store_forecast(refit_date, forecast)
+
+2. Build rolling-origin feature matrix:
+
+   For each signal_date in test_period:
+       # Find most recent forecast for this date
+       refit_date = max([d for d in refit_dates if d <= signal_date])
+       
+       # Use fresh forecast residuals as anomaly features
+       residuals = actual_prices - forecasts_from(refit_date)
+       
+       # Include horizon = days_since(refit_date)
+       # (Will be much smaller than fixed-origin version)
+
+3. Retrain ML models with fresh features
+
+   # Train SVM/RF with rolling-origin residuals
+   # Expected: Anomaly features become useful predictors
+
+4. Backtest trading strategy with improved features
+
+PSEUDOCODE: Weekly Rolling-Origin Loop
+------------------------------------------------------------------------------
+
+def rolling_origin_ml_pipeline(data, models=['SARIMA', 'AR', 'HW', 'Prophet']):
+    
+    # Training period: Nov 18, 2025 - Jun 30, 2026 (183 days)
+    # Refit every 7 trading days
+    # Test period: Sep 1, 2026 - Nov 17, 2026 (50 days)
+    
+    refit_dates = generate_dates(start='2025-11-18', freq='7D', end='2026-06-30')
+    test_start = '2026-09-01'
+    test_end = '2026-11-17'
+    
+    all_forecasts = {}  # Maps (stock, model, date) -> forecast
+    all_residuals = {}  # Maps (stock, model, date) -> residual
+    
+    for refit_date in refit_dates:
+        print(f"Refitting models as of {refit_date}...")
+        
+        # Train each model on data[:refit_date]
+        for model_name in models:
+            model = train_model(model_name, data[:refit_date])
+            all_models[model_name] = model
+            
+            # Forecast 20 days ahead
+            forecast_20d = model.forecast(20)
+            
+            # Store forecast
+            for stock in data.columns:
+                for days_ahead in range(1, 21):
+                    signal_date = refit_date + timedelta(days=days_ahead)
+                    all_forecasts[(stock, model_name, signal_date)] = forecast_20d[days_ahead]
+    
+    # Build feature matrix for ML using rolling-origin residuals
+    ml_features = []
+    
+    for signal_date in date_range(test_start, test_end):
+        for stock in data.columns:
+            # Find most recent refit before signal_date
+            refit_date = max([d for d in refit_dates if d <= signal_date])
+            days_since_refit = (signal_date - refit_date).days
+            
+            features = {}
+            for model_name in models:
+                forecast = all_forecasts[(stock, model_name, signal_date)]
+                actual = data[stock, signal_date]
+                residual = actual - forecast
+                
+                # This residual reflects fresh forecast error
+                # NOT stale multi-step ahead forecast error
+                features[f'{model_name}_residual'] = residual
+                features['horizon'] = days_since_refit  # Much smaller values!
+            
+            ml_features.append(features)
+    
+    # Train ML models with fresh residuals
+    X = pd.DataFrame(ml_features)
+    y = target_returns  # 5-day forward returns
+    
+    svm = SVR(kernel='rbf', C=100)
+    rf = RandomForestRegressor(n_estimators=100)
+    
+    svm.fit(X, y)
+    rf.fit(X, y)
+    
+    # Backtest trading strategy
+    return evaluate_strategy(svm, rf, X, y)
+
+EXPECTED RESULTS
+------------------------------------------------------------------------------
+
+Before (Fixed-Origin):
+  TS SARIMA      MAE = 22.3
+  TS AR          MAE = 25.3
+  TS HW          MAE = 24.0
+  TS Prophet     MAE = 42.2
+  
+  ML (SVM, RF)   MAE ~ 3.9  (but anomaly features don't help)
+  
+  Trading: TS models underperform, pooled ML barely beats benchmark
+
+After (Rolling-Origin):
+  TS SARIMA      MAE ~ 10-15 (DECREASES 40-55%)
+  TS AR          MAE ~ 12-18 (DECREASES 30-50%)
+  TS HW          MAE ~ 11-16 (DECREASES 35-50%)
+  TS Prophet     MAE ~ 20-28 (DECREASES 30-35%)
+  
+  ML (SVM, RF)   MAE ~ 3.7-3.9  (small change expected at pooled level)
+  
+  Trading: Stock-conditional models + fresh residuals -> improved signal
+           Expected +1-3% cumulative return improvement
+
+INTEGRATION WITH OTHER IMPLEMENTATIONS
+------------------------------------------------------------------------------
+
+1. Use rolling-origin residuals in Implementation 1 (Stock-Conditional Models)
+   -> High-signal stocks can learn stock-specific anomaly patterns
+   
+2. Combine with Implementation 3 (Anomaly-Weighted Trading)
+   -> Fresh residuals confirm anomaly signals
+   -> Improved entry timing on high-signal names
+
+NEXT STEPS
+------------------------------------------------------------------------------
+
+To fully implement rolling-origin forecasts:
+
+1. Contact Aidan about forecast script locations
+2. Modify forecast pipeline to support rolling origin
+3. Run refitting job (parallelizable, 15-30 hours)
+4. Rebuild ML feature matrix with fresh residuals
+5. Retrain all models (including Implementation 1)
+6. Evaluate full pipeline
+
+Alternatively, for MVP/proof-of-concept:
+  - Run rolling-origin on subset (10 stocks, weekly refits)
+  - Measure MAE improvement
+  - If >30% improvement confirmed, full pipeline is worthwhile

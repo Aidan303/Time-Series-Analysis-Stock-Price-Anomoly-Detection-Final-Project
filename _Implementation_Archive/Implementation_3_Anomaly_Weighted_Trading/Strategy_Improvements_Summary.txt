@@ -1,0 +1,30 @@
+                         Strategy  ...               Risk_Assessment
+0  Baseline (EW daily rebalanced)  ...       Low (fully diversified)
+1       Baseline (SVM no anomaly)  ...     Low (similar to baseline)
+2        Baseline (RF no anomaly)  ...     Low (similar to baseline)
+3         Impl3: High-signal only  ...         Medium (concentrated)
+4         Impl3: Anomaly weighted  ...         Medium (concentrated)
+5         Impl3: Selective signal  ...  Medium-High (very selective)
+
+[6 rows x 3 columns]
+
+STRATEGY RULES:
+================================================================================
+
+STRATEGY 1: HIGH-SIGNAL STOCKS ONLY
+  Stocks: 25+ with anomaly->return correlation
+  Signal: SVM (no anomaly) predicted return > 0
+  Avg daily positions: ~10-12
+  Expected improvement: Reduce noise by 95%+
+
+STRATEGY 2: ANOMALY-WEIGHTED POSITION SIZING
+  Position size PROPORTIONAL_TO |effect_size|
+  Top weights: FERG (2.52), RTX (2.27), WDC (2.02)
+  Expected improvement: Better capital allocation
+
+STRATEGY 3: SELECTIVE SIGNAL (TOP QUARTILE)
+  Signal: Predicted return > 75th percentile
+  Avg daily positions: ~3-5 (vs ~490 in baseline)
+  Holding period: 3 days (vs 5 in baseline)
+  Expected improvement: Sharper entry timing
+
