@@ -1,23 +1,34 @@
-# Detrended vs Raw AR Model Comparison
+# ⚠️ DEPRECATED: See SESSION_SUMMARY_COMPREHENSIVE.md Instead
 
-## Executive Summary
-
-Applying detrending and deseasonalization to stock price data **significantly improves AR model performance** compared to raw price data. The detrended approach reduces error metrics by an average of **70-85%** across the 500 stock sample.
+**Status:** Outdated - Preliminary methodology comparison  
+**Date Created:** Early project phase  
+**Why Deprecated:** Detrending was part of exploratory analysis; superseded by comprehensive backtest findings
 
 ---
 
-## Key Findings
+## Important: Use This Instead
 
-### Overall Performance Improvement
+**→ [SESSION_SUMMARY_COMPREHENSIVE.md](./SESSION_SUMMARY_COMPREHENSIVE.md)** contains all final methodology and results
 
-| Metric | Raw Close AR Model | Detrended AR Model | Improvement |
-|--------|-------------------|-------------------|-------------|
-| **Mean MAE** | ~15.67 | ~2.52 | 83.9% reduction |
-| **Mean RMSE** | ~27.14 | ~4.45 | 83.6% reduction |
-| **Mean MAPE** | ~1.47% | ~0.33% | 77.6% reduction |
-| **Mean MPE** | -0.78% | -0.12% | 84.6% reduction |
+---
 
-### Statistical Summary
+## What This Showed
+
+This document compared detrended vs raw AR model performance on stock data:
+- Detrending improved AR model error metrics by 70-85%
+- Suggested detrending as preprocessing step
+
+### Note on Findings
+
+This was part of early exploratory analysis. The final comprehensive evaluation showed that:
+- Preprocessing and detrending are less important than strategy design
+- Simple baseline models (RF_no_anomaly) outperform complex alternatives
+- Detrending AR models still underperformed RF models in trading
+- Real challenge: generating signal that generalizes to unseen data
+
+---
+
+**This analysis preserved for reference. See SESSION_SUMMARY_COMPREHENSIVE.md for current findings.**
 
 - **Sample Size:** 500 stocks
 - **Train/Test Split:** 80/20

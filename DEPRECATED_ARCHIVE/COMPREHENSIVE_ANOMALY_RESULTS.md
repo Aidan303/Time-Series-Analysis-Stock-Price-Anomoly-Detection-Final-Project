@@ -1,23 +1,40 @@
-# Comprehensive Anomaly Detection Results - Master Document
+# ⚠️ DEPRECATED: See SESSION_SUMMARY_COMPREHENSIVE.md Instead
 
-**Date:** December 8, 2026  
-**Status:** COMPLETE  
-**Scope:** All anomaly detection work across the project
+**Status:** Outdated - Early-stage anomaly exploration, superseded by comprehensive analysis  
+**Date Created:** December 8, 2026  
+**Why Deprecated:** Findings were updated when strategies were evaluated on proper backtests
 
 ---
 
-## Executive Summary
+## Important: Use This Instead
 
-This document consolidates **ALL anomaly detection work** performed across the project, including:
+**→ [SESSION_SUMMARY_COMPREHENSIVE.md](./SESSION_SUMMARY_COMPREHENSIVE.md)** contains the final findings about anomaly detection, including:
+- Why anomaly detection models failed catastrophically (-16% to -20% return)
+- Detailed backtest comparison on proper (unseen) data
+- Complete analysis of all strategies
 
-1. **Section 7 - Anomaly Return Validation** (Idea 7)
-   - 500-stock analysis with 429 successfully analyzed
-   - 49 stocks (11.4%) show significant anomaly-return relationships
-   - Focuses on predictive power of anomalies
+---
 
-2. **AR(Decompose) Model Analysis**
-   - Applies decomposition + AR modeling across all price types
-   - Anomalies identified through residual analysis and CI violations
+## What This Document Showed (Pre-Backtest)
+
+This document consolidated early anomaly detection work and showed:
+- 49 stocks (11.4%) had significant anomaly-return relationships
+- AR(Decompose) model identified anomalies through residual analysis
+- Effect sizes ranged from 1.3 to 2.5 (Cohen's d)
+- Initial analysis suggested anomalies might be predictive
+
+### Why This Analysis Changed
+
+When these anomaly signals were actually used in trading strategies and backtested on proper (unseen) test data:
+- **RF_with_anomaly:** -16.85% return (vs +7.70% without)
+- **SVM_with_anomaly:** -19.58% return (vs +2.80% without)
+- **Conclusion:** Anomaly signals are actively toxic to trading performance
+
+The in-sample anomaly-return relationship doesn't generalize to out-of-sample trading.
+
+---
+
+**This analysis is preserved for reference but is superseded by the proper backtest results in SESSION_SUMMARY_COMPREHENSIVE.md**
    - Comprehensive stock classification by behavior patterns
 
 3. **Anomaly Detection Framework** (High, Low, Open folders)

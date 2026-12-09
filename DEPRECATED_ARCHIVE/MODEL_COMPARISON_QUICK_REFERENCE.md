@@ -1,23 +1,34 @@
-# Quick Reference - Model Comparison
+# ⚠️ DEPRECATED: See SESSION_SUMMARY_COMPREHENSIVE.md Instead
 
-**S&P 500 Top 500 Stocks Analysis**  
-*Generated: 2026-12-07 17:53:33*
+**Status:** Outdated - Quick reference from pre-backtest evaluation  
+**Date Created:** December 7, 2026  
+**Why Deprecated:** Results based on leaky evaluation (testing on seen data)
 
 ---
 
-## Model Performance Summary
+## Important: Use This Instead
 
-| Price Type | Model | Success % | Avg Coverage | Avg MAE | Avg RMSE | Avg R2 |
-|---|---|---|---|---|---|---|
-| Close | SARIMA | 99.8% | 0.9344 | 41.4494 | 48.7923 | -2.0162 |
-| Close | AR | 99.8% | 0.8339 | 42.2845 | 50.6213 | -2.7810 |
-| Close | Holt-Winter | 99.8% | 0.8581 | 41.1536 | 48.6132 | -2.9703 |
-| Close | Prophet | 100.0% | 0.8219 | nan | N/A | N/A |
-| High | SARIMA | 99.8% | 0.9309 | 41.6141 | 49.1000 | -1.9214 |
-| High | AR | 99.8% | 0.8091 | 42.4784 | 51.1934 | -2.7696 |
-| High | Holt-Winter | 99.8% | 0.8295 | 41.5775 | 49.2552 | -3.4231 |
-| High | Prophet | 100.0% | 0.8241 | nan | N/A | N/A |
-| Low | SARIMA | 99.8% | 0.9338 | 40.6243 | 47.8604 | -1.9784 |
+**→ [SESSION_SUMMARY_COMPREHENSIVE.md](./SESSION_SUMMARY_COMPREHENSIVE.md)** contains proper backtest results on unseen data
+
+---
+
+## What This Was
+
+A quick reference table showing model performance metrics (MAE, RMSE, R2) across different price types (Close, High, Low, Open) and time-series models (SARIMA, AR, Holt-Winters, Prophet) for 500 S&P 500 stocks.
+
+### Why It's Outdated
+
+These metrics were calculated from in-sample forecasting error (models predicting training data). They don't reflect actual trading performance on unseen data.
+
+**Key Difference:**
+- This doc: "SARIMA has MAE 41.45" (in-sample, on seen data)
+- Proper backtest: "SARIMA returns -0.42%" (out-of-sample, on unseen data)
+
+The correlation between forecasting error metrics (MAE, RMSE) and trading returns is weak—trading depends on whether signals generalize to new data.
+
+---
+
+**All valid findings consolidated into SESSION_SUMMARY_COMPREHENSIVE.md**
 | Low | AR | 99.8% | 0.8195 | 41.4868 | 49.5558 | -2.8079 |
 | Low | Holt-Winter | 99.8% | 0.8471 | 40.0660 | 47.2817 | -2.7934 |
 | Low | Prophet | 100.0% | 0.8245 | nan | N/A | N/A |

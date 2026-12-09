@@ -1,23 +1,36 @@
-# Anomaly Return Validation - Integration Guide
+# ⚠️ DEPRECATED: See SESSION_SUMMARY_COMPREHENSIVE.md Instead
 
-## What Was Built
-
-A complete validation framework that answers the critical question:
-
-**"Do detected anomalies in stock prices actually predict future returns?"**
-
-This completes your project's research pipeline by providing evidence that your anomaly detection isn't just identifying noise—it's identifying predictive signals for trading.
+**Status:** Outdated - Early-stage validation framework  
+**Date Created:** Early December 2026  
+**Why Deprecated:** Integration work was completed and findings consolidated into comprehensive analysis
 
 ---
 
-## Project Structure
+## Important: Use This Instead
 
-```
-Final Project/
-├── Close/, High/, Low/, Open/     [Existing: Time-series models]
-├── Anomaly_Return_Validation/     [NEW: Validation framework]
-│   ├── anomaly_detection.py       [Detect anomalies via multiple methods]
-│   ├── return_validation.py       [Compare anomaly vs normal returns]
+**→ [SESSION_SUMMARY_COMPREHENSIVE.md](./SESSION_SUMMARY_COMPREHENSIVE.md)** contains the final findings about whether anomalies predict returns
+
+---
+
+## What This Was About
+
+This document outlined a validation framework asking: **"Do detected anomalies in stock prices actually predict future returns?"**
+
+### Key Finding (From Proper Backtest)
+
+**Answer: No - at least not in a way that creates profitable trading signals**
+
+When anomaly signals were integrated into ML trading strategies:
+- In-sample: Anomalies showed 11.4% of stocks with significant anomaly-return correlation
+- Out-of-sample: Same anomalies destroyed trading performance
+  - RF_with_anomaly: -16.85% (vs +7.70% without anomalies)
+  - SVM_with_anomaly: -19.58% (vs +2.80% without anomalies)
+
+**Lesson:** In-sample anomaly-return relationships don't generalize to profitable out-of-sample trading.
+
+---
+
+**This framework was valuable for understanding why anomalies failed. Full findings in SESSION_SUMMARY_COMPREHENSIVE.md**
 │   ├── visualization_reporting.py [Generate plots and reports]
 │   ├── validate_anomalies_multi.py [Main pipeline - all 500 stocks]
 │   ├── config.py                  [Configuration parameters]

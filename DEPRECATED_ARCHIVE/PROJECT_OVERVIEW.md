@@ -1,33 +1,42 @@
-# DSCC-475 Final Project: AI-Driven Financial Trading via Time Series Analysis
+# ⚠️ DEPRECATED: See SESSION_SUMMARY_COMPREHENSIVE.md Instead
 
-## Project Overview
-
-This document provides a comprehensive overview of the time-series analysis component of an end-to-end AI-driven financial trading system. This work focuses on **baseline forecasting and anomaly detection** using traditional time-series models. These outputs form the foundation for downstream machine learning models (developed by the partner team) that will identify predictive patterns and develop trading strategies.
-
----
-
-## 1. Project Context & Goals
-
-### Overall Vision
-The overarching project aims to analyze historical stock market data using time-series and machine learning techniques to discover actionable signals for AI-based trading strategies. The hypothesis is that by combining:
-1. **Traditional time-series forecasting** (this component)
-2. **Anomaly detection** across price movements and volume
-3. **Machine learning pattern recognition** (partner component)
-
-...we can create more accurate stock price predictions and develop trading strategies that outperform baseline models.
-
-### Project Structure: Two-Team Approach
-
-| Component | Owner | Focus |
-|-----------|-------|-------|
-| **Time-Series Analysis & Anomaly Detection** (This Work) | Aidan | Baseline forecasts, outlier identification, feature engineering |
-| **Machine Learning & Trading Strategy** (Partner Work) | Grayson | Pattern recognition, predictive modeling, strategy development |
+**Status:** Outdated - Superseded by comprehensive final analysis  
+**Date Created:** Early project phase  
+**Why Deprecated:** This document was created before we evaluated strategies on proper, non-leaky backtests
 
 ---
 
-## 2. This Component: Time-Series Analysis & Forecasting
+## Important: Use This Instead
 
-### 2.1 Data Source & Scope
+**→ [SESSION_SUMMARY_COMPREHENSIVE.md](./SESSION_SUMMARY_COMPREHENSIVE.md)** contains:
+- Complete analysis of all 10+ strategies
+- Proper backtest results (non-leaky, unseen data)
+- Key findings about anomaly detection and ML strategies
+- Recommendations for next steps
+
+---
+
+## Original Content (Preserved for Reference)
+
+This document originally provided an overview of the time-series analysis component focused on baseline forecasting and anomaly detection. However, the project evolved to include comprehensive machine learning strategy evaluation and backtesting with rigorous data separation.
+
+### What Was Learned
+The original hypotheses about combining time-series forecasting, anomaly detection, and ML were partially correct:
+- ✓ Time-series models provide baseline forecasts (but signals are weak)
+- ✓ Anomaly detection can identify patterns (but destroys trading performance)
+- ✓ ML can process these signals (but simple baselines outperform complex ensembles)
+- ✗ Combining them doesn't consistently beat buy & hold (+16% benchmark)
+
+### Key Results
+On proper backtest data (unseen):
+- Best non-benchmark strategy: RF_no_anomaly (+7.70%)
+- Anomaly detection models: -16% to -20% (toxic)
+- Time-series models: Mostly negative or barely positive
+- Market efficiency is real: Hard to beat buy & hold
+
+---
+
+**All valid technical details have been consolidated into SESSION_SUMMARY_COMPREHENSIVE.md. This document is preserved for historical reference only.**
 
 **Data Provider**: Yahoo Finance (via yfinance Python library)
 - Historical daily stock prices for the S&P 500's top 500 companies

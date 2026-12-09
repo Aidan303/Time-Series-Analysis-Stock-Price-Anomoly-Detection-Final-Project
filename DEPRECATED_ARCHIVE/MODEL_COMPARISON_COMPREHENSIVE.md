@@ -1,23 +1,38 @@
-# Comprehensive Model Comparison Report
+# ⚠️ DEPRECATED: See SESSION_SUMMARY_COMPREHENSIVE.md Instead
 
-**S&P 500 Top 500 Stocks - Time Series Analysis**  
-*Generated: 2026-12-07 17:53:33*
+**Status:** Outdated - Pre-backtest model evaluation  
+**Date Created:** December 7, 2026  
+**Why Deprecated:** These results used leaky evaluation methodology (testing on seen data)
 
 ---
 
-## 1. Overall Summary
+## Important: Use This Instead
 
-### CLOSE PRICE
+**→ [SESSION_SUMMARY_COMPREHENSIVE.md](./SESSION_SUMMARY_COMPREHENSIVE.md)** contains proper backtest results on unseen data
 
-#### SARIMA
-- **Success Rate:** 99.8% (499/500)
-- **Avg Coverage:** 0.9344
-- **Avg MAE:** 41.4494
-- **Avg RMSE:** 48.7923
-- **Avg R2:** -2.0162
-- **Avg Points** - Inside: 232 | Above: 15 | Below: 1
+---
 
-#### AR
+## What Changed
+
+This document showed model performance results, but they were generated using problematic backtesting methodology:
+- Early tests evaluated strategies on data the models had seen during training
+- Results were inflated 2-6x compared to honest evaluation
+- Proper backtest re-evaluation revealed the true performance
+
+### Real Performance (Proper Backtest)
+
+| Model | Old Result | Proper Result | Difference |
+|-------|-----------|---------------|-----------|
+| RF_no_anomaly | 1.32% | 7.70% | +6.38 pp |
+| SARIMA | 3.44% | -0.42% | -3.85 pp |
+| Holt-Winters | 3.54% | 1.27% | -2.27 pp |
+| RF_with_anomaly | -5.19% | -16.85% | -11.66 pp |
+
+The old models looked better than they actually were.
+
+---
+
+**All valid findings have been consolidated into SESSION_SUMMARY_COMPREHENSIVE.md**
 - **Success Rate:** 99.8% (499/500)
 - **Avg Coverage:** 0.8339
 - **Avg MAE:** 42.2845

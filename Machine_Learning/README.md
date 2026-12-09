@@ -1,33 +1,95 @@
-# Machine Learning Pipeline
+# Machine Learning Pipeline - Results Summary
 
-## Purpose
+**Status:** Complete  
+**Last Updated:** December 9, 2026
 
-This folder contains the machine learning component of the final project. It builds on the existing time-series forecasts and anomaly analysis to develop predictive features, supervised models, trading signals, and out-of-sample evaluation.
+---
 
-**Research question:** Do time-series anomaly features (forecast residuals, confidence-interval violations, model disagreement, Isolation Forest scores) improve prediction of future stock returns and trading performance versus market features alone and versus the original forecasting models?
+## 📌 Important: See This First
 
-**Headline result:** No. Anomaly features did not improve 5-day return prediction for SVM or Random Forest on the held-out test set (see `docs/FINAL_RESULTS_SUMMARY.md`).
+**→ [../SESSION_SUMMARY_COMPREHENSIVE.md](../SESSION_SUMMARY_COMPREHENSIVE.md)** contains all findings and rankings for this component
+
+---
+
+## Component Overview
+
+This folder contains the machine learning component of the final project:
+- Builds on time-series forecasts and anomaly analysis
+- Develops predictive features and supervised models
+- Tests trading signals via backtesting
+
+**Research Question:** Do time-series anomaly features improve prediction of future stock returns and trading performance?
+
+**Answer:** No. Anomaly features destroy trading performance on out-of-sample data.
+
+---
+
+## Key Findings
+
+### Best Performing Strategy (on proper backtest)
+- **RF_no_anomaly (Random Forest without anomalies):** +7.70% return
+- Sharpe ratio: 2.44
+- Win rate: 52.2%
+- Still underperforms buy & hold benchmark (+16.08%)
+
+### Worst Performing Strategies
+- **RF_with_anomaly:** -16.85% return (toxic)
+- **SVM_with_anomaly:** -19.58% return (catastrophic)
+- Both destroyed value from baseline models
+
+### Lesson: Data Leakage Changes Everything
+- Old strategies showed +1-3.5% returns (looks good)
+- Proper backtest: Most negative or barely positive (reality)
+- Difference caused by testing on seen vs unseen data
+
+---
 
 ## Directory Structure
 
 ```
 Machine_Learning/
-├── Data_Preparation/       (Unified stock-date datasets)
-│   ├── Consolidate_Predictions.py   -> Consolidated_Predictions.parquet, Data_Quality_Report.csv
-├── Feature_Engineering/    (Anomaly and forecast-derived features)
-│   ├── Exploratory_Analysis.py      -> docs/eda/ summaries and plots
-│   ├── Build_Features.py            -> Feature_Matrix.parquet, Eligible_Stocks.csv
-├── SVM Model/
-│   └── SVM_Experiments.py           -> SVM_Predictions.csv
+├── Backtest_Proper_Split/
+│   ├── OLD_STRATEGIES_PROPER_RESULTS.md  (All strategy results)
+│   └── [backtest data and analysis]
 ├── Random Forest Model/
-│   └── RF_Experiments.py            -> RF_Predictions.csv
-├── Model_Comparison/
-│   ├── Compare_Models.py            -> Model_Comparison_Results.csv
-│   ├── Evaluation_Set.csv           (self-contained test-set inputs for reproduction)
-│   └── Model_Comparison_Results.csv
+├── SVM Model/
 ├── Trading_Strategy/
-│   └── Trading_Strategy.py          -> Trading_Results.csv, Equity_Curves.csv
-├── docs/                   (Methodology, EDA, results documentation)
+├── Feature_Engineering/
+├── Data_Preparation/
+├── Model_Comparison/
+└── docs/
+```
+
+**Most documentation has been consolidated into the parent directory.**
+
+---
+
+## What to Read
+
+### For Strategy Rankings
+→ See: `Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md`
+
+### For Complete Analysis
+→ See: `../SESSION_SUMMARY_COMPREHENSIVE.md` (parent directory)
+
+### For Implementation Code
+→ See individual folders (Random Forest Model/, SVM Model/, etc.)
+
+---
+
+## Critical Finding Summary
+
+| Component | Finding |
+|-----------|---------|
+| **Anomaly Detection** | Destroys trading performance (-20 to -25 pp) |
+| **Best ML Strategy** | RF_no_anomaly (+7.70%, 48% of benchmark) |
+| **Time-Series Models** | Weak or negative on unseen data |
+| **Data Leakage** | Inflated returns 2-6x in early tests |
+| **Bottom Line** | No strategy beats buy & hold consistently |
+
+---
+
+**All consolidated results in parent directory SESSION_SUMMARY_COMPREHENSIVE.md**
 │   ├── IMPLEMENTATION_PLAN.md       (plan + progress log)
 │   ├── FINAL_RESULTS_SUMMARY.md     (results write-up)
 │   ├── model_performance.png        (test-set metric comparison)

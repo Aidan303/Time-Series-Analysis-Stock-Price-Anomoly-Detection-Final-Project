@@ -1,52 +1,121 @@
-# Final Project - Complete Index
+# 📋 Documentation Index - DSCC-475 Final Project
 
-## 🎯 START HERE: Master Overview Document
-
-### **PROJECT_OVERVIEW.md** ⭐ READ THIS FIRST
-**The single comprehensive document explaining the entire project**
-
-- **What to expect:** Complete overview of time-series analysis component
-- **Length:** 25-30 minutes read
-- **Contains:**
-  - Project context and goals
-  - Full methodology explanation
-  - All results and key findings
-  - Connection to ML component (partner work)
-  - How to interpret outputs
-  - Next steps and handoff guide
-- **Best for:** Anyone needing to understand the full project scope
-- **→ Read this document to understand everything**
+**Last Updated:** December 9, 2026  
+**Status:** Project Complete - All valid information consolidated
 
 ---
 
-## Quick Navigation
+## ⭐ START HERE
 
-### 📊 Comparison & Analysis Files
-**Start here for model comparison and insights**
+### [SESSION_SUMMARY_COMPREHENSIVE.md](./SESSION_SUMMARY_COMPREHENSIVE.md)
+**What:** Complete analysis of all 10+ machine learning strategies  
+**Contains:**
+- Data leakage findings and impact
+- Proper backtest results on unseen data
+- Comparison of all strategies (ranked)
+- Key insights and lessons learned
+- Recommendations for next steps
 
-1. **MODEL_COMPARISON_QUICK_REFERENCE.txt**
-   - Best for: Quick lookups, presentations
-   - Contains: Performance tables, top/worst stocks
-   - Read time: 5-10 minutes
-   - **→ Start here for quick answers**
+**Read Time:** 15-20 minutes  
+**Best for:** Understanding project findings and decisions
 
-2. **MODEL_COMPARISON_COMPREHENSIVE.txt**
-   - Best for: Detailed analysis, research
-   - Contains: Statistical breakdowns, full metrics
-   - Read time: 15-20 minutes
-   - **→ For thorough understanding**
+---
 
-3. **COMPARISON_FILES_GUIDE.md**
-   - Best for: Understanding the comparison files
-   - Contains: Interpretation guide, usage tips
-   - Read time: 10 minutes
-   - **→ Read this first if confused**
+## 📄 Core Documentation (Use These)
 
-4. **PROJECT_COMPLETION_SUMMARY.md**
-   - Best for: Overview of entire project
-   - Contains: Accomplishments, findings, recommendations
-   - Read time: 15 minutes
-   - **→ For complete project picture**
+### [FINAL_PROJECT_REPORT.md](./FINAL_PROJECT_REPORT.md)
+**What:** Formal project report - thesis/submission ready  
+**Contains:** Complete methodology, results, analysis, and conclusions  
+**Best for:** Academic submission, formal presentation
+
+### [Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md](./Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md)
+**What:** Detailed backtest comparison on proper (unseen) data  
+**Contains:** Performance tables, strategy rankings, detailed findings  
+**Best for:** Deep dive into strategy performance evaluation
+
+### README.md (this directory)
+**What:** Quick navigation and project overview  
+**Contains:** Key results summary and project structure  
+**Best for:** Quick reference and project context
+
+---
+
+## 📁 Reference Materials
+
+### [Machine_Learning/](./Machine_Learning/) Directory
+Contains:
+- Backtest implementations and results
+- Model code and training scripts
+- Strategy implementations
+- Raw results files and analysis
+
+**Note:** Most documentation duplicates have been consolidated into the main docs above
+
+---
+
+## ⚠️ DEPRECATED - Do Not Use For Analysis
+
+The following files contain outdated or leaky information:
+
+| File | Reason | Alternative |
+|------|--------|-------------|
+| RESULTS.md | Pre-proper backtest, inflated returns | SESSION_SUMMARY_COMPREHENSIVE.md |
+| COMPREHENSIVE_ANOMALY_RESULTS.md | Early-stage anomaly exploration | SESSION_SUMMARY_COMPREHENSIVE.md |
+| MODEL_COMPARISON_COMPREHENSIVE.md | Pre-backtest evaluation | SESSION_SUMMARY_COMPREHENSIVE.md |
+| ANOMALY_VALIDATION_INTEGRATION.md | Outdated methodology | SESSION_SUMMARY_COMPREHENSIVE.md |
+| DETREND_VS_RAW_COMPARISON.md | Preliminary analysis, superseded | SESSION_SUMMARY_COMPREHENSIVE.md |
+| PROJECT_OVERVIEW.md | General overview, see README.md | README.md |
+
+**All valid findings have been consolidated into the core documentation listed above.**
+
+Subdirectory duplicates in `/Close/`, `/High/`, `/Low/`, `/Open/`, and `/docs/` can be archived but are reference only.
+
+---
+
+## Quick Reference: Key Findings
+
+### Best & Worst Strategies (on unseen test data)
+
+| Rank | Strategy | Return | Status |
+|------|----------|--------|--------|
+| 🏆 1 | Buy & Hold | +16.08% | Benchmark |
+| 2 | RF_no_anomaly | +7.70% | Only viable ML |
+| 3 | SVM_no_anomaly | +2.80% | Weak |
+| ☠️ | RF_with_anomaly | -16.85% | Toxic |
+| ☠️ | SVM_with_anomaly | -19.58% | Catastrophic |
+
+### Critical Findings
+- **Data leakage inflated returns 2-6x** in early tests
+- **Anomaly detection destroys value** (-20 to -25 percentage points)
+- **Beating buy & hold is hard** (best ML = 48% of benchmark)
+- **Simple outperforms complex** (baseline RF > fancy ensembles)
+- **Market efficiency is real** (hard to generate alpha)
+
+---
+
+## Document Navigation by Purpose
+
+### "I want to understand the full project"
+→ Read: SESSION_SUMMARY_COMPREHENSIVE.md (15-20 min)
+
+### "I need a formal report for submission"
+→ Read: FINAL_PROJECT_REPORT.md
+
+### "Show me the backtest results"
+→ Read: Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md
+
+### "What actually works for trading?"
+→ Read: SESSION_SUMMARY_COMPREHENSIVE.md → Path Forward section
+
+### "What's the project about?"
+→ Read: README.md (this directory)
+
+### "I want all the technical details"
+→ Read: SESSION_SUMMARY_COMPREHENSIVE.md (most comprehensive)
+
+---
+
+**All consolidated. Old files marked as deprecated. Navigate using the core docs above.**
 
 ---
 
