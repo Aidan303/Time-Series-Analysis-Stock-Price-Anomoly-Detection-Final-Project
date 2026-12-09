@@ -1,2 +1,3 @@
 *.csv
+!sp500_top500_data.csv
 .env

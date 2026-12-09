@@ -1,0 +1,12 @@
+# Price Column Configuration for High Price Analysis
+
+PRICE_TYPE = "High"
+PRICE_COLUMN_SUFFIX = ".1"
+
+# Column mapping in sp500_top500_data.csv:
+# Stock (base): Open
+# Stock.1: High
+# Stock.2: Low
+# Stock.3: Close
+# Stock.4: Volume
+
