@@ -1,3 +1,5 @@
 *.csv
 !sp500_top500_data.csv
 .env
+*.pptx
+Finalproject_Fall2026_275_v3 (1).pdf
