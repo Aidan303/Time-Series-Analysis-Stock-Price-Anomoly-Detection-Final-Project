@@ -1,333 +1,196 @@
-# DSCC-475 Final Project: Stock Price Anomaly Detection & ML Trading Strategies
+# DSCC-475 Final Project
 
-**Status:** ✅ Project Complete  
-**Last Updated:** December 9, 2026
+## Project title
+Anomaly-Informed Machine Learning for Stock Return Prediction
 
----
+## Team
+- Aidan Hartman
+- Grayson Honig
 
-## ⭐ START HERE
+## Purpose of this repository
+This repository contains the full code, data inputs, intermediate outputs, plots, and reports for the final DSCC-475 project. It is organized so an instructor can:
 
-Pick what you need:
-
-### **[SESSION_SUMMARY_COMPREHENSIVE.md](./SESSION_SUMMARY_COMPREHENSIVE.md)** - READ THIS FIRST
-**Complete analysis of all strategies and findings (15-20 min)**
-- All 10+ strategies evaluated and ranked
-- Key findings: anomaly detection is toxic, RF_no_anomaly works best
-- Data leakage discovery and proper backtest results
-- Recommendations for next steps
-
-### **[FINAL_PROJECT_REPORT.md](./FINAL_PROJECT_REPORT.md)** - FOR ACADEMIC SUBMISSION
-**Formal thesis-ready report (Academic format)**
-- Methodology, results, analysis, conclusions
-- Professional format for submission
-
-### **[Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md](./Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md)** - DETAILED BACKTEST RESULTS
-**Strategy-by-strategy performance on unseen data**
-- Comprehensive performance tables
-- Detailed metrics (Sharpe, win rate, drawdown)
-- Performance rankings
+1. Read the final report and supporting summaries.
+2. Inspect code for each pipeline stage.
+3. Validate that reported results map to tracked output files.
+4. Re-run the key evaluation pipeline if desired.
 
 ---
 
-## 🏆 Key Results (TL;DR)
+## Start here (grading quick path)
 
-| Strategy | Return | Win Rate | Status |
-|----------|--------|----------|--------|
-| Buy & Hold | +16.08% | 50.0% | 🏆 Benchmark |
-| RF_no_anomaly | +7.70% | 52.2% | ✓ Best ML |
-| SVM_no_anomaly | +2.80% | 51.0% | ⚠️ Weak |
-| RF_with_anomaly | -16.85% | 44.7% | ☠️ Toxic |
-| SVM_with_anomaly | -19.58% | 43.9% | ☠️ Toxic |
-
-**Critical Finding:** Anomaly detection destroys trading performance (-20 to -25 percentage points)
+1. Final LaTeX report and compiled PDF:
+   - [final_project_report.tex](./final_project_report.tex)
+   - [final_project_report.pdf](./final_project_report.pdf)
+2. Formal markdown report:
+   - [FINAL_PROJECT_REPORT.md](./FINAL_PROJECT_REPORT.md)
+3. End-to-end ML results summary:
+   - [Machine_Learning/docs/FINAL_RESULTS_SUMMARY.md](./Machine_Learning/docs/FINAL_RESULTS_SUMMARY.md)
+4. Proper backtest documentation:
+   - [Machine_Learning/Backtest_Proper_Split/BACKTEST_REPORT.md](./Machine_Learning/Backtest_Proper_Split/BACKTEST_REPORT.md)
+   - [Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md](./Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md)
+5. Anomaly validation write-up:
+   - [Anomaly_Return_Validation/RESULTS_SUMMARY_500STOCKS.md](./Anomaly_Return_Validation/RESULTS_SUMMARY_500STOCKS.md)
 
 ---
 
-## 📂 Project Structure
+## Final findings (high level)
 
-```
+- Adding anomaly features did not improve pooled 5-day return prediction.
+- Baseline RF and SVM were modestly positive in the held-out backtest.
+- Anomaly-enhanced RF and SVM underperformed and were negative net of costs.
+- Fixed-origin forecast quality degrades with horizon, limiting stale forecast utility.
+- Sparse stock-level anomaly signal did not generalize as a robust pooled trading signal.
+
+---
+
+## Repository structure
+
+```text
 Final Project/
-├── README.md                        (This file - Quick nav)
-├── SESSION_SUMMARY_COMPREHENSIVE.md (⭐ MAIN DOC - All findings)
-├── FINAL_PROJECT_REPORT.md          (Formal report)
-├── Machine_Learning/
-│   ├── Backtest_Proper_Split/
-│   │   └── OLD_STRATEGIES_PROPER_RESULTS.md (Backtest details)
-│   ├── Random Forest Model/
-│   ├── SVM Model/
-│   └── [Implementation folders]
-├── DEPRECATED_ARCHIVE/              (Old docs - for reference)
-└── [Data folders: Open/, Close/, High/, Low/]
+|-- README.md
+|-- final_project_report.tex
+|-- final_project_report.pdf
+|-- FINAL_PROJECT_REPORT.md
+|-- RESULTS_SUMMARY.md
+|-- RESULTS_COMPREHENSIVE.md
+|-- Proposal.docx
+|-- Proposal.txt
+|-- Anomaly-Informed Machine Learning for Stock Return Prediction.pptx
+|-- Sample YFinance Test/
+|   |-- sp500_top500_data.csv
+|   |-- Test_pull.py
+|   `-- other data pull notebooks/scripts
+|-- Anomaly_Return_Validation/
+|   |-- validate_anomalies_multi.py
+|   |-- return_validation.py
+|   |-- anomaly_detection.py
+|   |-- results/
+|   |-- plots/
+|   `-- RESULTS_SUMMARY_500STOCKS.md
+|-- Machine_Learning/
+|   |-- requirements.txt
+|   |-- Data_Preparation/
+|   |-- Feature_Engineering/
+|   |-- Random Forest Model/
+|   |-- SVM Model/
+|   |-- Model_Comparison/
+|   |-- Trading_Strategy/
+|   |-- Backtest_Proper_Split/
+|   `-- docs/
+|-- Open/
+|-- High/
+|-- Low/
+|-- Close/
+|   `-- time-series model scripts, metrics, predictions, and plots by price type
+|-- detrended_analysis/
+|-- _Implementation_Archive/
+`-- DEPRECATED_ARCHIVE/
 ```
 
----
-
-## 🎯 Quick Navigation
-
-**What do you need?**
-
-| Question | Read |
-|----------|------|
-| What happened in this project? | SESSION_SUMMARY_COMPREHENSIVE.md |
-| Give me a formal report | FINAL_PROJECT_REPORT.md |
-| Show me the backtest results | Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md |
-| What's the methodology? | SESSION_SUMMARY_COMPREHENSIVE.md → Technical Specifications |
-| I want all the details | SESSION_SUMMARY_COMPREHENSIVE.md |
-| Confused about docs? | See DEPRECATED_ARCHIVE/ folder for other reference docs |
+### Directory intent
+- `Machine_Learning/`: final pooled-feature ML pipeline and proper holdout backtest.
+- `Anomaly_Return_Validation/`: stock-level anomaly and forward-return statistical validation.
+- `Open/`, `High/`, `Low/`, `Close/`: per-price-type forecasting model runs and outputs.
+- `detrended_analysis/`: focused decomposition diagnostics and examples used in reporting.
+- `_Implementation_Archive/`, `DEPRECATED_ARCHIVE/`: historical iterations kept for traceability.
 
 ---
 
-## 🔍 What You Need to Know
+## Data notes and coverage
 
-### The Core Finding
-When strategies were evaluated on **proper backtest data (unseen)** instead of leaky data:
-- Anomaly detection models became catastrophic (-16% to -20%)
-- Simple RF_no_anomaly (+7.70%) outperformed complex ensembles
-- Time-series forecasting proved too weak
-- Market efficiency is real: hard to beat buy & hold (+16%)
-
-### Why This Matters
-- **Data leakage**: Early results inflated 2-6x compared to honest evaluation
-- **Anomaly signals**: Looked good in-sample but destroyed out-of-sample performance
-- **Complexity trap**: Fancier models often perform worse than simple baselines
-- **Methodology**: Proper train/val/test separation is non-negotiable
-
-### Bottom Line
-✓ Feature engineering can extract trading signal (RF_no_anomaly proves this)  
-✗ Current anomaly approach specifically destroys value  
-✗ Beating buy & hold (+16%) is extremely hard  
-? Needs redesign focused on improving baseline, not adding anomaly signals
+- Primary raw market data file: [Sample YFinance Test/sp500_top500_data.csv](./Sample%20YFinance%20Test/sp500_top500_data.csv)
+- Initial universe: 500 S&P 500 constituents.
+- Three stocks had less than 5 years of history and were excluded.
+- No missing OHLCV values remained for retained stocks in the final analysis set.
+- Final pooled modeling universe after coverage filters: 495 stocks.
 
 ---
 
-## 📖 Document Reference
+## How to reproduce the core ML evaluation
 
-**Active Documents:**
-- **README.md** (this file) - Navigation
-- **SESSION_SUMMARY_COMPREHENSIVE.md** - All findings and analysis
-- **FINAL_PROJECT_REPORT.md** - Formal report
-- **Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md** - Backtest details
+The fastest reproducible path is to run the `Machine_Learning` pipeline.
 
-**Reference (Deprecated):**
-- See **DEPRECATED_ARCHIVE/** folder for older analysis and intermediate docs
-- Each file has notes explaining why it's superseded
+### Prerequisites
+- Python 3.12
+- Install dependencies from:
+  - [Machine_Learning/requirements.txt](./Machine_Learning/requirements.txt)
 
----
+### Commands (PowerShell example)
 
-## ✅ Project Status
+```powershell
+Set-Location ".\Machine_Learning"
+python -m venv .venv
+.\.venv\Scripts\python -m pip install -r requirements.txt
 
-| Component | Status | Key Finding |
-|-----------|--------|-------------|
-| **Time-Series Analysis** | Complete | SARIMA, AR, Holt-Winters, Prophet all evaluated |
-| **Anomaly Detection** | Complete | Signals don't generalize to trading (toxic) |
-| **ML Models** | Complete | RF_no_anomaly best non-benchmark option |
-| **Backtesting** | Complete | Proper methodology implemented (zero leakage) |
-| **Documentation** | Complete | Consolidated to core essentials |
-
----
-
-## 🚀 For Different Audiences
-
-**Students/Researchers:**
-1. Start: This README
-2. Read: SESSION_SUMMARY_COMPREHENSIVE.md
-3. Deep dive: Machine_Learning/Backtest_Proper_Split/OLD_STRATEGIES_PROPER_RESULTS.md
-
-**Academic Submission:**
-→ Use: FINAL_PROJECT_REPORT.md
-
-**Code Review/Implementation:**
-→ Check: Machine_Learning/ folder (models, backtests, data prep)
-
-**Looking for Specific Info:**
-→ Check: SESSION_SUMMARY_COMPREHENSIVE.md (has sections for everything)
-
----
-
-## 📊 Data & Code
-
-- **Data sources:** Machine_Learning/Data_Preparation/
-- **Models:** Machine_Learning/Random Forest Model/, Machine_Learning/SVM Model/
-- **Backtests:** Machine_Learning/Backtest_Proper_Split/
-- **Features:** Machine_Learning/Feature_Engineering/
-- **Raw time-series results:** Open/, Close/, High/, Low/ folders
-
----
-
-**All essential information is in SESSION_SUMMARY_COMPREHENSIVE.md. That's where to start for detailed findings.**
-- plots/ (visualizations)
-- Stock_Features/ (classification matrix)
-- ML_Comparison_Data/ (train/test datasets)
-- docs/ (detailed documentation)
-
----
-
-## Data Column Mapping
-
-```
-sp500_top500_data.csv structure:
-  AAPL      = Open price
-  AAPL.1    = High price
-  AAPL.2    = Low price
-  AAPL.3    = Close price
-  AAPL.4    = Volume (not analyzed)
+.\.venv\Scripts\python Data_Preparation\Consolidate_Predictions.py
+.\.venv\Scripts\python Feature_Engineering\Exploratory_Analysis.py
+.\.venv\Scripts\python Feature_Engineering\Build_Features.py
+.\.venv\Scripts\python "SVM Model\SVM_Experiments.py"
+.\.venv\Scripts\python "Random Forest Model\RF_Experiments.py"
+.\.venv\Scripts\python Model_Comparison\Compare_Models.py
+.\.venv\Scripts\python Trading_Strategy\Trading_Strategy.py
 ```
 
-All models automatically load the correct column.
+### Main generated outputs to inspect
+- [Machine_Learning/Model_Comparison/Model_Comparison_Results.csv](./Machine_Learning/Model_Comparison/Model_Comparison_Results.csv)
+- [Machine_Learning/docs/model_performance.png](./Machine_Learning/docs/model_performance.png)
+- [Machine_Learning/docs/trading_equity.png](./Machine_Learning/docs/trading_equity.png)
+- [Machine_Learning/Backtest_Proper_Split/](./Machine_Learning/Backtest_Proper_Split/)
+
+For detailed ML pipeline notes, see:
+- [Machine_Learning/README.md](./Machine_Learning/README.md)
 
 ---
 
-## Model Performance (from Open baseline)
+## How to reproduce anomaly validation
 
-| Model | Coverage | Success | Speed |
-|-------|----------|---------|-------|
-| SARIMA | 93.77% | 99.8% | Slowest |
-| Holt-Winters | 87.10% | 99.8% | Medium |
-| AR | 84.73% | 99.8% | Fastest |
-| Prophet | 82.28% | 100% | Medium |
+Use the scripts under [Anomaly_Return_Validation/](./Anomaly_Return_Validation/):
 
-**Coverage** = % of predictions within 95% confidence interval
+- [validate_anomalies_multi.py](./Anomaly_Return_Validation/validate_anomalies_multi.py)
+- [analyze_500_results.py](./Anomaly_Return_Validation/analyze_500_results.py)
+- [generate_summary_plots.py](./Anomaly_Return_Validation/generate_summary_plots.py)
 
----
-
-## Execution Timeline
-
-Sequential execution by model (recommended):
-- SARIMA: 90-120 min per price type (3 × price types)
-- Holt-Winters: 45-60 min per price type
-- AR: 30-45 min per price type (fastest)
-- Prophet: 45-60 min per price type
-
-**Total**: ~4-6 hours for all 12 runs (4 models × 3 price types)
+Primary outputs:
+- [Anomaly_Return_Validation/results/anomaly_validation_results.csv](./Anomaly_Return_Validation/results/anomaly_validation_results.csv)
+- [Anomaly_Return_Validation/plots/anomaly_validation_summary.png](./Anomaly_Return_Validation/plots/anomaly_validation_summary.png)
+- [Anomaly_Return_Validation/RESULTS_SUMMARY_500STOCKS.md](./Anomaly_Return_Validation/RESULTS_SUMMARY_500STOCKS.md)
 
 ---
 
-## Running Individual Models (Optional)
+## Time-series forecasting artifacts
 
-```bash
-# Close price SARIMA
-cd Close\SARIMA Model
-python SARIMA_Multi.py
+Per-price model runs and outputs are in:
+- [Open/](./Open/)
+- [High/](./High/)
+- [Low/](./Low/)
+- [Close/](./Close/)
 
-# High price AR
-cd High\AR Model
-python AR_Multi.py
-
-# Low price Prophet
-cd Low\Prophet Model
-python Prophet_Multi_Test.py
-```
+Each contains model scripts (AR, SARIMA, Holt-Winters, Prophet), metrics, prediction outputs, and plots.
 
 ---
 
-## Output Files
+## Computational expectations
 
-After execution, each price folder contains:
+- Full pipeline reruns can be time-intensive and storage-heavy.
+- SVM experiments are typically the longest ML stage.
+- Time-series model folders include large prediction and plot artifacts for many symbols.
 
-**Per Model**:
-- `{Model}/metrics.csv` - Error metrics for all 500 stocks
-- `{Model}/predictions.csv` - Full predictions with CI bounds
-- `{Model}/plots/` - 500 visualizations
-
-**Aggregated**:
-- `Stock_Features/Stock_Classification_Features.csv` - 500 stocks × 13 features
-- `ML_Comparison_Data/Train_Features.csv` - 400 stocks (80% split)
-- `ML_Comparison_Data/Test_Features.csv` - 100 stocks (20% split)
-
-**Total per price**: ~200MB, includes 2,000+ visualizations
+If grading is time-constrained, review tracked outputs and reports first, then execute only targeted scripts.
 
 ---
 
-## Key Outputs Explained
+## Submission checklist (for zip handoff)
 
-### metrics.csv
-Per-stock error metrics:
-- Stock symbol
-- SARIMA/AR order detected
-- Success (whether model converged)
-- Points_Inside (actual values within 95% CI)
-- Coverage percentage
-- MSE, RMSE, MAE, MAPE (error metrics)
-- R² (prediction quality)
-- Directions_Match (% of correct trend predictions)
-
-### predictions.csv
-Complete prediction results:
-- Stock name
-- Date
-- Actual price
-- Predicted price
-- Lower/Upper 95% confidence interval bounds
-- Residual (error)
-
-### plots/
-Visualizations for each of 500 stocks:
-- Time series plot with actual vs predicted
-- Confidence interval shaded region
-- Residual plot
-- Quality metrics on plot
+- [x] Final report source and PDF included.
+- [x] Proposal and presentation materials included.
+- [x] Code for data prep, modeling, comparison, and trading included.
+- [x] Output artifacts and figures used in the report included.
+- [x] Archive folders retained for provenance (not required for core grading).
 
 ---
 
-## Setup Verification
+## Notes
 
-✓ Folder structures created (27 folders)
-✓ Model scripts parameterized (12 scripts)
-✓ Price column mapping verified
-✓ Path construction fixed (goes up 2 levels from model folder)
-✓ Dependencies available
-✓ Ready to execute
-
----
-
-## Troubleshooting
-
-| Issue | Solution |
-|-------|----------|
-| "FileNotFoundError" | Verify Close/, High/, Low/ folders exist and paths are correct |
-| Some stocks fail | Normal - check metrics.csv Success column (99.8%+ expected) |
-| Out of memory | Run models individually instead of all at once |
-| Very slow | SARIMA takes 2 hours/price - expected. Use run_all_models.py for monitoring |
-| Wrong price column | Verify generate_price_models.py ran correctly |
-
----
-
-## Documentation by Folder
-
-Each price folder contains detailed documentation:
-- `ORGANIZATION_README.md` - Price-specific overview
-- `docs/model_comparison/` - Model comparison details
-- `docs/anomaly_analysis/` - Anomaly detection framework
-- `price_config.txt` - Price column configuration
-
----
-
-## Next Steps
-
-1. **Monitor**: Watch console output from run_all_models.py for real-time progress
-2. **Wait**: 4-6 hours for completion
-3. **Verify**: Check metrics.csv in each folder for results
-4. **Review**: Look at plots/ directories for visualizations
-5. **Share**: Provide Close/, High/, Low/ folders to ML team
-
----
-
-## Technical Notes
-
-**Path Construction**: Each model script uses a two-level up path to find the project root:
-- Script location: `{PriceType}/{Model}/script.py`
-- Goes up 2 levels to reach: `Final Project/`
-- Finds data at: `Final Project/Sample YFinance Test/sp500_top500_data.csv`
-
-**Model Order Selection**: 
-- AR order (p): From AR_Multi.py analysis
-- Differencing (d): From ADF stationarity test
-- MA order (q): From MA_Multi.py analysis (mostly 0 as MA rarely viable)
-- Seasonal period (s): 21 trading days per month
-
----
-
-**Status**: Analysis running
-**Command**: `python run_all_models.py`
-**Data location**: Sample YFinance Test/sp500_top500_data.csv
-
+- This repository intentionally preserves both final and historical iterations for transparency.
+- For the final narrative and rubric-aligned interpretation, use [final_project_report.pdf](./final_project_report.pdf).
