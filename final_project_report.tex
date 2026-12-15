@@ -1,0 +1,272 @@
+\documentclass[11pt,twocolumn]{article}
+\usepackage[margin=0.85in]{geometry}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{url}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\setlength{\columnsep}{0.28in}
+\setlength{\parindent}{1em}
+\setlength{\parskip}{0pt}
+\title{\vspace{-1em}Anomaly-Informed Machine Learning for Stock Return Prediction}
+\author{Aidan Hartman and Grayson Honig\\
+DSCC-275/475 Time-Series Analysis, Fall 2026}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We evaluated whether time-series forecasts and detected market anomalies improve
+prediction and trading of short-horizon stock returns. The study combined close,
+open, high, low, and volume data for 495 S\&P 500 stocks with AR, SARIMA,
+Holt-Winters, and Prophet forecasts, 7 market features, and 22 forecast-derived
+anomaly features. Models were selected using a chronological 60/20/20 split and
+evaluated once on a held-out test set of 22,770 stock-date observations. Neither
+Random Forest nor support vector regression benefited consistently from anomaly
+features: anomaly features worsened Random Forest and reduced SVM directional
+accuracy. In a simple 5-day trading simulation, baseline RF and SVM produced
+modest gains, whereas anomaly-enhanced strategies lost money. These negative
+out-of-sample results indicate that sparse in-sample anomaly relationships do
+not aggregate into reliable pooled predictive signal.
+\end{abstract}
+
+\section{Introduction}
+Financial returns are noisy, serially dependent, and sensitive to changing market
+regimes, making return prediction difficult even when price histories contain
+clear trends or seasonality. The project tests whether anomaly detection adds
+information to conventional stock return forecasting. The hypothesis was that
+deviations from forecast confidence intervals or unusual OHLCV behavior could
+identify stock-specific continuation or reversal patterns.
+
+We compare traditional time-series baselines, Random Forest (RF), and support
+vector regression (SVR) with and without anomaly features. A separate anomaly
+validation pipeline examines whether forecast or price anomalies precede future
+returns. Time-series forecasting is useful for this problem because it provides
+explicit baselines and causal forecast residuals, while a chronological
+holdout guards against the future-in-the-past bias that commonly inflates
+financial backtests.
+
+\section{Dataset and Exploratory Analysis}
+The source universe began with 500 S\&P 500 constituents. Three stocks were younger
+than five years and did not have the full history required for the project, so
+they were excluded rather than imputed or filled from a shorter record. After
+applying coverage filters across the time-series splits, 495 stocks remained in
+the primary forecast-and-machine-learning dataset.
+Each row represents a stock-date pair over November 18, 2025 through November 17,
+2026. OHLCV fields, 241 forecast-window dates, and approximately 22,770 test
+rows provide 495 $\times$ 241 observations in the pooled sample.
+The 5-trading-day forward close return is the target; its sign defines direction.
+No missing OHLCV observations remained for the retained analysis stocks, so no
+missing-value imputation was required.
+
+Stock histories are not structurally identical. Many series exhibit a broadly
+standard upward trend with little repeated annual pattern, while other stocks
+have stronger or weaker trend levels and a modest seasonal component. To respect
+this heterogeneity, trend and seasonality terms are estimated within the
+stock-specific time-series models rather than forced to be common across the
+entire cross-section. This also explains why a pooled forecast or anomaly signal
+can obscure useful relationships that may exist for only a subset of stocks.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{detrended_analysis/best_1_VTRS.2.png}
+\caption{VTRS decomposition example. The stock has an upward trend and an
+approximately 252-trading-day seasonal component; this behavior is not assumed
+for every stock in the cross-section.}
+\label{fig:vtrs}
+\end{figure}
+
+The data are chronologically ordered and are split 60/20/20:
+\begin{itemize}
+\item \textbf{Training:} November 2025--June 2026.
+\item \textbf{Validation:} June--September 2026, used for hyperparameter tuning.
+\item \textbf{Test:} September--November 2026, used once for final reporting.
+\end{itemize}
+Target windows are purged to reduce overlap leakage. All feature construction is
+trailing or causal. Isolation Forest parameters and scalar reliability features
+are fit on training rows only. The test target mean return is 0.332\%, with
+standard deviation 5.518\%; 54.3\% of test observations are positive.
+
+\section{Methodology}
+\subsection{Forecasting and anomaly features}
+We generated close-price forecasts using AR, SARIMA, Holt-Winters, and Prophet.
+The 7 baseline features are 1-, 5-, and 20-day returns; 20-day volatility;
+20-day volume z-score; 20-day average high-low range; and 50-day trend deviation.
+The enhanced feature set adds 22 anomaly variables derived from forecast residuals,
+confidence-interval violations and widths, cross-model disagreement, horizon,
+training coverage, and an Isolation Forest score fit only on training data.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Machine_Learning/docs/eda/residual_deterioration.png}
+\caption{Forecast residuals and confidence-interval violations by months since
+forecast origin. Residual magnitude and uncertainty generally increase with
+horizon, limiting the reliability of old fixed-origin forecasts.}
+\label{fig:residuals}
+\end{figure}
+
+Anomaly-return validation used a longer 1,255-trading-day stock history and
+Welch's $t$-test, Mann-Whitney U test, and Cohen's $d$. Welch's test compares
+post-anomaly and normal-window returns, Cohen's $d$ reports standardized effect
+size, and the U test supplies a nonparametric check.
+
+\subsection{Predictive models}
+RF and RBF SVR were trained with the market-feature baseline and the
+baseline-plus-anomaly feature set. Hyperparameters were selected using only
+validation MAE. The final models were retrained on train plus validation and
+evaluated on test. We report MSE, MAE, and directional accuracy. MSE and MAE
+measure return magnitude; directional accuracy measures the fraction of correct
+sign predictions.
+
+The trading rule enters at the next trading-day open whenever the 5-day predicted
+return is positive, holds an equal-weight portfolio for five trading days, and
+rebounds into or out of each position. A 10-basis-point cost is applied per unit
+of weight change. The benchmark is an equal-weight, daily-rebalanced portfolio
+of the eligible universe because SPY was unavailable locally.
+
+\section{Results}
+\subsection{Predictive performance}
+Table~\ref{tab:metrics} summarizes test-set prediction metrics. Neither baseline
+ML model beats the zero-return benchmark or the 54.26\% always-positive directional
+benchmark on MSE or MAE. Adding anomaly features did not help consistently:
+SVM MSE improved marginally, while SVM MAE and directional accuracy worsened;
+RF worsened in all three metrics.
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lrrr}
+\toprule
+Predictor & MSE & MAE & Direction (\%)\\
+\midrule
+Always positive & 30.55 & 3.83 & \textbf{54.26}\\
+Naive zero & 30.56 & 3.83 & --\\
+RF, no anomaly & 31.39 & 3.86 & 53.22\\
+SVM, no anomaly & 31.28 & 3.87 & 52.07\\
+SVM, anomaly & 31.02 & 3.88 & 44.85\\
+RF, anomaly & 37.60 & 4.19 & 45.56\\
+Naive persistence & 62.94 & 5.37 & 54.39\\
+\bottomrule
+\end{tabular}
+\caption{Held-out predictive metrics. Lower MSE/MAE is better.}
+\label{tab:metrics}
+\end{table}
+
+Traditional forecasts are poor as fixed-origin 5-day return predictors. Their
+test MAEs range from 22.32\% for SARIMA to 42.19\% for Prophet. Long horizons
+make fixed forecasts stale, and agreement among models degrades as forecast age
+increases. Figure~\ref{fig:performance} visualizes the ML and baseline metric
+comparison.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Machine_Learning/docs/model_performance.png}
+\caption{Held-out MAE and directional accuracy. The horizontal line marks 50\%
+accuracy.}
+\label{fig:performance}
+\end{figure}
+
+\subsection{Trading performance}
+Table~\ref{tab:trading} reports net trading performance. Baseline RF and SVM
+modestly beat the 0.56\% equal-weight benchmark, but both gains are small
+for roughly 50 test days and both strategies remain close to the market
+because they hold nearly the full eligible universe.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\setlength{\tabcolsep}{2pt}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{lrrr}
+\toprule
+Strategy & Return (\%) & Sharpe & Max DD (\%)\\
+\midrule
+Equal-weight benchmark & 0.56 & 0.28 & -4.10\\
+SVM, no anomaly & 1.16 & 0.50 & -3.93\\
+RF, no anomaly & 1.32 & 0.56 & -3.94\\
+SVM, anomaly & -0.76 & -0.20 & -3.81\\
+RF, anomaly & \textbf{-5.19} & \textbf{-1.37} & -7.15\\
+TS Holt-Winters & 3.54 & 1.23 & -4.32\\
+TS SARIMA & 3.44 & 1.06 & -5.63\\
+\bottomrule
+\end{tabular}
+}
+\caption{Held-out trading results net of 10 bps weight-change costs.}
+\label{tab:trading}
+\end{table}
+
+Anomaly-enhanced trading was clearly worse. RF anomaly lost 5.19\%, compared
+with a 1.32\% gain for baseline RF. Figure~\ref{fig:equity} shows that this
+failure is persistent rather than explained by one large outlier.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{Machine_Learning/docs/trading_equity.png}
+\caption{Net-of-cost equity curves over the held-out test period.}
+\label{fig:equity}
+\end{figure}
+
+\subsection{Anomaly validation}
+The larger anomaly-validation run analyzed 429 stocks successfully. At the
+5-day horizon, 49 stocks (11.4\%) had $p<0.05$, compared with 5.6\% in an
+earlier 89-stock run. The full-sample effect-size range was approximately
+-2.43 to 2.52, and the strongest positive and negative cases had economically
+large 5-day return differences. This sparse stock-specific evidence motivates
+the anomaly hypothesis but is not standalone trading evidence: pooled models
+may dilute it, and multiple-stock tests require correction for multiplicity.
+
+\section{Limitations and Future Work}
+The test window is short and mildly positive, so transaction and turnover
+estimates are provisional. The ML target is overlapping: consecutive 5-day
+returns share observations, reducing effective sample independence. Forecast
+staleness can contaminate anomaly features because fixed-origin residuals are
+used many months after forecast creation.
+
+The universe excludes stocks that did not meet coverage requirements, and the
+forecast sample is not a pristine holdout because it was explored in earlier
+work. Moreover, the documented saved validation predictions were produced after
+train-plus-validation refitting; therefore, final tuning-stage MAE is retained
+as the cleaner pre-refit validation evidence.
+
+Future work should use rolling-origin forecasts, walk-forward or expanding-window
+backtests across multiple market regimes, transaction-cost sensitivity, and
+stock-conditioned or hierarchical models that test whether sparse anomaly effects
+survive at the stock level. Family-wise error control, longer test windows, and
+out-of-fold anomaly validation would more rigorously distinguish genuine signal
+from search multiplicity.
+
+\section{Conclusion}
+The project found no robust evidence that anomaly features improve pooled
+5-day stock return prediction. Market features carry essentially all usable
+signal observed in the models, and anomaly features primarily add noise.
+Baseline RF and SVM modestly outperform a daily-rebalanced stock benchmark,
+but anomaly-enhanced RF and SVM perform worse; RF anomaly in particular loses
+5.19\% net of costs. The result emphasizes temporal validation, exact feature
+alignment, and out-of-sample testing as essential components of financial
+machine-learning research.
+
+\begin{thebibliography}{9}
+\bibitem{yfinance}
+A. R. Aroussi, \emph{yfinance: Download Market Data from Yahoo! Finance},
+Python package.
+
+\bibitem{sklearn}
+F. Pedregosa et al., ``Scikit-learn: Machine Learning in Python,''
+\emph{Journal of Machine Learning Research}, 12:2825--2830, 2011.
+
+\bibitem{prophet}
+S. J. Taylor and B. Letham, ``Forecasting at Scale,'' \emph{The American
+Statistician}, 72(1):37--45, 2018.
+
+\bibitem{isolation}
+F. T. Liu, K. M. Ting, and Z.-H. Zhou, ``Isolation Forest,''
+\emph{Proc. IEEE ICDM}, 2008.
+
+\bibitem{sarima}
+G. E. P. Box, G. M. Jenkins, and G. C. Reinsel, \emph{Time Series Analysis:
+Forecasting and Control}, 4th ed., Wiley, 2008.
+\end{thebibliography}
+\end{document}
